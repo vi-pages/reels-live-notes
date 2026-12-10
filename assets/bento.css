@@ -11,7 +11,6 @@
   --fb:#c2226a;   --fb-bg:#fdecf3;
   --cases:#955f00;--cases-bg:#fff6e0;
   --faq:#06777a;  --faq-bg:#e6f5f5;
-  --gifts:#56650f;--gifts-bg:#f1f4e1;
   --dark:#17171c;
   --accent:var(--ink); --accent-bg:var(--soft);
   --i-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 8h11M9 3.5 13.5 8 9 12.5'/%3E%3C/svg%3E");
@@ -36,7 +35,6 @@ img{max-width:100%;display:block}
 .p-cases{--accent:var(--cases);--accent-bg:var(--cases-bg)}
 .p-faq{--accent:var(--faq);--accent-bg:var(--faq-bg)}
 .p-prompts{--accent:#17171c;--accent-bg:#ecebe7}
-.p-gifts{--accent:var(--gifts);--accent-bg:var(--gifts-bg)}
 
 /* ---------- top bar ---------- */
 .top{position:sticky;top:0;z-index:30;background:rgba(230,231,235,.9);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
