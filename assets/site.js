@@ -45,6 +45,50 @@
     upd();
   });
 
+
+  // worksheets: 칸에 적은 내용은 이 브라우저에만 저장
+  var WSKEY='reels-ws';var ws={};try{ws=JSON.parse(localStorage.getItem(WSKEY)||'{}');}catch(e){}
+  function wsSave(){try{localStorage.setItem(WSKEY,JSON.stringify(ws));}catch(e){}}
+  document.querySelectorAll('[data-ws]').forEach(function(el){
+    var k=el.getAttribute('data-ws');
+    if(el.type==='checkbox'||el.type==='radio'){el.checked=!!ws[k];el.addEventListener('change',function(){
+      if(el.type==='radio'){document.querySelectorAll('input[name="'+el.name+'"]').forEach(function(r){ws[r.getAttribute('data-ws')]=r.checked?1:0;});}else{ws[k]=el.checked?1:0;}wsSave();});}
+    else{if(ws[k]!=null)el.value=ws[k];el.addEventListener('input',function(){ws[k]=el.value;wsSave();el.dispatchEvent(new Event('ws'));});}
+  });
+  document.querySelectorAll('[data-ws-clear]').forEach(function(b){b.addEventListener('click',function(){
+    var box=b.closest(b.getAttribute('data-ws-clear'));if(!box)return;
+    box.querySelectorAll('[data-ws]').forEach(function(el){var k=el.getAttribute('data-ws');delete ws[k];if(el.type==='checkbox'||el.type==='radio')el.checked=false;else el.value='';el.dispatchEvent(new Event('input'));});wsSave();});});
+
+  function copyText(t,b,label){var done=function(){b.textContent='복사됨';setTimeout(function(){b.textContent=label;},1400);};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fallback(t);done();});}else{fallback(t);done();}}
+
+  // 대본 기획 폼: 칸을 채우면 AI에게 보낼 메시지를 만듦
+  document.querySelectorAll('[data-builder]').forEach(function(box){
+    var out=box.querySelector('.bout');var base=document.getElementById(box.getAttribute('data-builder'));
+    function f(n){var el=box.querySelector('[data-f="'+n+'"]');return el?el.value.trim():'';}
+    function build(){var L=[];
+      if(f('ref'))L.push('[레퍼런스 영상]\n'+f('ref'));
+      var m=[];if(f('views'))m.push('조회수 '+f('views'));if(f('saves'))m.push('저장 '+f('saves'));if(f('shares'))m.push('공유 '+f('shares'));
+      if(m.length)L.push('[성과] '+m.join(' / '));
+      var b=[['biz','업종'],['prod','제품'],['tgt','타깃'],['diff','차별점'],['cta','CTA']].map(function(x,i){return f(x[0])?(i+1)+'. '+x[1]+': '+f(x[0]):'';}).filter(Boolean);
+      if(b.length)L.push('[내 정보]\n'+b.join('\n'));
+      out.textContent=L.join('\n\n')||'칸을 채우면 여기에 메시지가 만들어집니다.';out.classList.toggle('empty',!L.length);return L.join('\n\n');}
+    box.querySelectorAll('[data-f]').forEach(function(el){el.addEventListener('input',build);});
+    var c1=box.querySelector('[data-copy=msg]'),c2=box.querySelector('[data-copy=all]');
+    if(c1)c1.addEventListener('click',function(){copyText(build(),c1,c1.textContent);});
+    if(c2)c2.addEventListener('click',function(){copyText((base?base.getAttribute('data-text'):'')+'\n\n---\n\n'+build(),c2,c2.textContent);});
+    build();
+  });
+
+  // V-Score 계산기
+  document.querySelectorAll('[data-vscore]').forEach(function(box){
+    var rs=[].slice.call(box.querySelectorAll('input[type=range]'));var out=box.querySelector('.vout');
+    var bands=[[0.5,'구조적 실패'],[1.5,'생존선'],[2.5,'운영에 기대는 상태'],[3.5,'시스템화 단계'],[5,'구조적 우위'],[1e9,'자산형']];
+    function calc(){var num=0,den=0;rs.forEach(function(r){var v=+r.value,w=+r.getAttribute('data-w');r.parentNode.querySelector('output').textContent=v;if(r.getAttribute('data-side')==='num')num+=v*w;else den+=v*w;});
+      var V=den?num/den:0;var b=bands.filter(function(x){return V<x[0];})[0][1];out.innerHTML='<b>V = '+V.toFixed(2)+'</b><span>'+b+'</span>';}
+    rs.forEach(function(r){r.addEventListener('input',calc);});calc();
+  });
+
   // search (home)
   var q=document.getElementById('q'),res=document.getElementById('results');
   if(q&&res&&window.SEARCH_INDEX){
