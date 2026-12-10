@@ -16,7 +16,8 @@
       var done=function(){b.textContent='복사됨';b.classList.add('ok');setTimeout(function(){b.textContent='복사';b.classList.remove('ok');},1400);};
       if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fallback(t);done();});}else{fallback(t);done();}
     });
-    pre.appendChild(b);
+    var box=document.createElement('div');box.className='prompt-box';pre.parentNode.insertBefore(box,pre);box.appendChild(pre);box.appendChild(b);
+    if(pre.scrollHeight>pre.clientHeight+2){box.classList.add('long');var h=document.createElement('p');h.className='prompt-hint';h.textContent='길어서 스크롤됩니다. 복사 버튼은 전체를 복사합니다.';box.appendChild(h);}
   });
   function fallback(t){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();}
 
